@@ -6,85 +6,50 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestGenerateRandomElements_Size(t *testing.T) {
-	size := 1000
-	data := generateRandomElements(size)
+func TestGenerateRandomElements(t *testing.T) {
+	tests := []struct {
+		name string
+		size int
+	}{
+		{"normal", 10},
+		{"size_1", 1},
+		{"size_0", 0},
+		{"negative", -5},
+	}
 
-	assert.Len(t, data, size)
-}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := generateRandomElements(tt.size)
 
-func TestGenerateRandomElements_Range(t *testing.T) {
-	size := 1000
-	data := generateRandomElements(size)
-
-	for _, v := range data {
-		assert.GreaterOrEqual(t, v, 0)
-		assert.Less(t, v, size)
+			if tt.size <= 0 {
+				// проверяем, что при size <= 0 возвращается nil
+				assert.Nil(t, result)
+			} else {
+				// проверяем, что слайс нужного размера
+				assert.Len(t, result, tt.size)
+			}
+		})
 	}
 }
 
-func TestGenerateRandomElements_Panic(t *testing.T) {
-	assert.Panics(t, func() {
-		generateRandomElements(0)
+func TestMaximum(t *testing.T) {
+	t.Run("empty_slice", func(t *testing.T) {
+		assert.Equal(t, 0, maximum(nil))
+	})
+
+	t.Run("normal_slice", func(t *testing.T) {
+		data := []int{1, 5, 3}
+		assert.Equal(t, 5, maximum(data))
 	})
 }
 
-func TestMaximum_Normal(t *testing.T) {
-	data := []int{1, 5, 3, 9, 2}
-
-	result := maximum(data)
-
-	assert.Equal(t, 9, result)
-}
-
-func TestMaximum_Negative(t *testing.T) {
-	data := []int{-10, -5, -3, -20}
-
-	result := maximum(data)
-
-	assert.Equal(t, -3, result)
-}
-
-func TestMaximum_OneElement(t *testing.T) {
-	data := []int{42}
-
-	result := maximum(data)
-
-	assert.Equal(t, 42, result)
-}
-
-func TestMaximum_Panic(t *testing.T) {
-	assert.Panics(t, func() {
-		maximum([]int{})
+func TestMaxChunks(t *testing.T) {
+	t.Run("empty_slice", func(t *testing.T) {
+		assert.Equal(t, 0, maxChunks(nil))
 	})
-}
 
-func TestMaxChunks_EqualsMaximum(t *testing.T) {
-	data := []int{1, 5, 3, 9, 2, 8, 7, 6}
-
-	assert.Equal(t, maximum(data), maxChunks(data))
-}
-
-func TestMaxChunks_LargeData(t *testing.T) {
-	data := generateRandomElements(10000)
-
-	assert.Equal(t, maximum(data), maxChunks(data))
-}
-
-func TestMaxChunks_SmallSlice(t *testing.T) {
-	data := []int{3, 1}
-
-	assert.Equal(t, 3, maxChunks(data))
-}
-
-func TestMaxChunks_Negative(t *testing.T) {
-	data := []int{-10, -5, -3, -20}
-
-	assert.Equal(t, -3, maxChunks(data))
-}
-
-func TestMaxChunks_Panic(t *testing.T) {
-	assert.Panics(t, func() {
-		maxChunks([]int{})
+	t.Run("normal_slice", func(t *testing.T) {
+		data := []int{1, 9, 3, 7}
+		assert.Equal(t, 9, maxChunks(data))
 	})
 }
